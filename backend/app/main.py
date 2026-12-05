@@ -1,7 +1,7 @@
 """应用装配：生命周期、中间件、异常处理、路由、静态资源（单端口托管前端）。"""
 from __future__ import annotations
 
-import logging
+import logging  # 用于日志记录，记录应用运行时的事件和错误信息
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -23,8 +23,8 @@ from app.db import SessionLocal, create_all, engine
 from app.routers import admin, auth, dorm, duty, feedback, files, home, message, notice, payment, profile, repair
 from app.tasks import scheduler
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-logger = logging.getLogger("dorm.main")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")  # 配置 Python 标准日志系统的全局输出行为，debug和info级别的日志默认不打印，可以通过level参数开启，format参数指定日志输出的格式
+logger = logging.getLogger("dorm.main")  # 创建一个名为 dorm.main 的专用日志记录器，dorm是父模块，main是子模块
 
 
 @asynccontextmanager
@@ -47,14 +47,14 @@ async def lifespan(app: FastAPI):
         await engine.dispose()
         await cache.close()
 
-
+# 创建一个 FastAPI 应用实例
 app = FastAPI(
     title="学生宿舍服务平台 API",
     version="1.1.0",
     description="报修 / 缴费 / 寝室 / 值日 / 公告 / 消息 / 反馈 / 帮助 —— 统一响应包 {code,message,data,trace_id}",
-    lifespan=lifespan,
-    docs_url=None,
-    redoc_url=None,
+    lifespan=lifespan,  # 注册生命周期管理函数，用于在应用启动、停止、异常等事件发生时执行操作
+    docs_url=None,  # 禁用默认的 Swagger UI 文档页面，便于自定义文档页面，解决默认文档页面空白问题
+    redoc_url=None,  # 禁用默认的 ReDoc 文档页面，便于自定义文档页面，解决默认文档页面空白问题
     openapi_url=f"{settings.api_prefix}/openapi.json",
 )
 
@@ -63,7 +63,7 @@ _SWAGGER_JS = "https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui-b
 _SWAGGER_CSS = "https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css"
 _REDOC_JS = "https://cdn.redoc.ly/redoc/v2.1.5/bundles/redoc.standalone.js"
 
-
+# 自定义 Swagger UI 文档页面
 @app.get(f"{settings.api_prefix}/docs", include_in_schema=False)
 async def swagger_ui():
     return get_swagger_ui_html(
@@ -73,7 +73,7 @@ async def swagger_ui():
         swagger_css_url=_SWAGGER_CSS,
     )
 
-
+# 自定义 ReDoc 文档页面
 @app.get(f"{settings.api_prefix}/redoc", include_in_schema=False)
 async def redoc_html():
     return get_redoc_html(
@@ -82,6 +82,7 @@ async def redoc_html():
         redoc_js_url=_REDOC_JS,
         with_google_fonts=False,
     )
+
 
 app.add_middleware(TraceIdMiddleware)
 app.add_middleware(
@@ -140,18 +141,18 @@ async def unhandled_handler(request: Request, exc: Exception):
 
 
 for router in (
-    auth.router,
-    home.router,
-    repair.router,
-    payment.router,
-    dorm.router,
-    duty.router,
-    notice.router,
-    message.router,
-    profile.router,
-    feedback.router,
-    admin.router,
-    files.router,
+    auth.router,  # router = APIRouter(prefix="/auth", tags=["认证"])
+    home.router,  # router = APIRouter(tags=["首页"])
+    repair.router,  # router = APIRouter(prefix="/repair", tags=["报修"])
+    payment.router,  # router = APIRouter(tags=["账单与支付"])
+    dorm.router,  # router = APIRouter(prefix="/dorm", tags=["寝室"])   
+    duty.router,  # router = APIRouter(tags=["值日与卫生"])
+    notice.router,  # router = APIRouter(prefix="/notices", tags=["公告"])
+    message.router,  # router = APIRouter(prefix="/messages", tags=["消息"])
+    profile.router,  # router = APIRouter(tags=["个人中心"])
+    feedback.router,  # router = APIRouter(prefix="/feedbacks", tags=["反馈"])
+    admin.router,  # router = APIRouter(prefix="/admin", tags=["管理端"])
+    files.router,  # router = APIRouter(prefix="/files", tags=["文件"])
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

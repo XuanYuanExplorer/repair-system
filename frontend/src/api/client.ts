@@ -6,6 +6,13 @@ import axios, { type AxiosError, type AxiosRequestConfig, type InternalAxiosRequ
 import { useUiStore } from '@/stores/ui'
 import type { Envelope } from './types'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** 刷新令牌接口自身的请求标记：401 时不再触发续期，避免递归等待 */
+    _skipAuthRefresh?: boolean
+  }
+}
+
 export class BizError extends Error {
   code: number
   traceId: string
@@ -59,7 +66,7 @@ client.interceptors.response.use(
     const status = err.response?.status
     const ui = useUiStore()
 
-    if (status === 401 && cfg && !cfg._retry) {
+    if (status === 401 && cfg && !cfg._retry && !cfg._skipAuthRefresh) {
       cfg._retry = true
       refreshing ??= bridge.refresh().finally(() => {
         refreshing = null

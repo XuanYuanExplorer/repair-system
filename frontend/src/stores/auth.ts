@@ -89,7 +89,11 @@ export const useAuthStore = defineStore('auth', () => {
         writeRefresh(res.refresh_token, remember)
         return res.access_token
       })
-      .catch(() => null)
+      .catch(() => {
+        // 刷新失败说明 refresh 已过期/被轮换吊销，清掉本地失效凭证，避免每次启动都重发一次必然 401 的请求
+        clear()
+        return null
+      })
       .finally(() => {
         refreshing = null
       })

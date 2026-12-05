@@ -5,7 +5,12 @@ export const authApi = {
   login: (payload: { account: string; password: string; remember: boolean }) =>
     http.post<LoginResult>('/auth/login', payload),
 
-  refresh: (refreshToken: string) => http.post<{ access_token: string; refresh_token: string; expires_in: number }>('/auth/refresh', { refresh_token: refreshToken }),
+  refresh: (refreshToken: string) =>
+    http.post<{ access_token: string; refresh_token: string; expires_in: number }>(
+      '/auth/refresh',
+      { refresh_token: refreshToken },
+      { _skipAuthRefresh: true },
+    ),
 
   logout: (refreshToken: string | null) => http.post<{ logged_out: boolean }>('/auth/logout', { refresh_token: refreshToken }),
 
